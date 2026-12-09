@@ -1,6 +1,5 @@
 # Catalog Kitchen
 
-[![tests](https://github.com/srushtiinvent/catalog-kitchen/actions/workflows/ci.yml/badge.svg)](https://github.com/srushtiinvent/catalog-kitchen/actions/workflows/ci.yml)
 
 Ingests catalog feeds from partners (a restaurant's CSV, a supermarket's JSON, a pharmacy's XML), each with its own
 field names and its own mistakes, into **one validated catalog**. Every rejected row is reported with its location
