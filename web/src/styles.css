@@ -26,14 +26,15 @@
   --mono: 'Space Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 [data-theme='night'] {
-  --bg: #17122B;
-  --dot: #241D40;
-  --panel: #221A3D;
-  --panel2: #2C2350;
+  /* Outlines and block shadows must be lighter than the background here, or the cards lose their edges. */
+  --bg: #15102A;
+  --dot: #2A2250;
+  --panel: #261E48;
+  --panel2: #30275A;
   --ink: #F5F0FF;
-  --muted: #B4A9D6;
-  --line: #0B0816;
-  --shadow: #07050F;
+  --muted: #BDB3E0;
+  --line: #9D8CF0;
+  --shadow: #4A3B94;
   --tomato: #FF8A6E;
   --mint: #5BD9A8;
   --sky: #74BBFA;
@@ -41,12 +42,12 @@
   --grape: #B9A2FF;
   --pink: #FF9FC4;
   --ok: #6BE3AE;
-  --okbg: #173A2E;
-  --bad: #FF8A7A;
-  --badbg: #431E26;
+  --okbg: #1B4536;
+  --bad: #FF9483;
+  --badbg: #4E2230;
   --warn: #FFC067;
-  --paper: #2A2148;
-  --code: #1C1535;
+  --paper: #2E2552;
+  --code: #1B1538;
 }
 
 * { box-sizing: border-box; }
