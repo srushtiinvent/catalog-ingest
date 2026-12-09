@@ -6,7 +6,7 @@ import Partner from './Partner.jsx'
 import Playground from './Playground.jsx'
 import Receipts from './Receipts.jsx'
 
-const REPO = 'https://github.com/srushtiinvent/catalog-ingest'
+const REPO = 'https://github.com/srushtiinvent/catalog-kitchen'
 
 function useTheme() {
   const [theme, setTheme] = useState(() => {
