@@ -21,7 +21,7 @@ from typing import Any
 from .config import Config, SourceConfig
 from .fetch import FetchError, fetch_text
 from .logs import log
-from .normalize import Rejection, mapped_paths, normalize, parse_id
+from .normalize import Rejection, clean_text, mapped_paths, normalize, parse_id
 from .readers import RawRecord, SourceFormatError, get_path, leaf_paths, read_records
 from .schema import CatalogItem
 from .store import RejectedRow, RunRecord, Store
@@ -63,6 +63,20 @@ def _item_id_or_none(data: dict[str, Any] | None, src: SourceConfig) -> str | No
         return None
 
 
+def row_label(src: SourceConfig, raw: Any) -> str | None:
+    """A human name for a rejected row: its item name, or its id when the name is missing."""
+    if not isinstance(raw, dict):
+        return None
+    for path in (src.fields.name, src.fields.item_id):
+        v = get_path(raw, path)
+        if isinstance(v, float) and v.is_integer():
+            v = int(v)
+        text = clean_text(v)
+        if text:
+            return text[:80]
+    return None
+
+
 def process(records: list[RawRecord], src: SourceConfig) -> Batch:
     batch = Batch(rows_read=len(records))
     first_seen: dict[str, tuple[str, str]] = {}   # item_id -> (location, content hash)
@@ -95,6 +109,21 @@ def process(records: list[RawRecord], src: SourceConfig) -> Batch:
     return batch
 
 
+def guard(batch: Batch, src: SourceConfig) -> str | None:
+    """Why this batch must not be written, or None if it's safe to write."""
+    if batch.rows_read == 0:
+        return "the feed has no records; catalog left unchanged"
+    ratio = len(batch.rejected) / batch.rows_read
+    if ratio > src.max_reject_ratio:
+        return f"{ratio:.0%} of rows were rejected (limit {src.max_reject_ratio:.0%}); catalog left unchanged"
+    return None
+
+
+def keep_ids(batch: Batch) -> set[str]:
+    """Items rejected this run keep their last good version instead of being removed."""
+    return {r.item_id for r in batch.rejected if r.item_id}
+
+
 def write_report(path: Path, run: RunRecord, rejected: list[RejectedRow]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as f:
@@ -124,17 +153,13 @@ def ingest(src: SourceConfig, config: Config, store: Store, *, client=None, slee
     metrics.update(rows_read=batch.rows_read, accepted=len(batch.items), rejected=len(batch.rejected),
                    rejected_by_code=dict(Counter(r.code for r in batch.rejected)),
                    unmapped_fields=dict(batch.unmapped.most_common()))
-    ratio = len(batch.rejected) / batch.rows_read if batch.rows_read else 0.0
-    metrics["reject_ratio"] = round(ratio, 3)
+    metrics["reject_ratio"] = round(len(batch.rejected) / batch.rows_read if batch.rows_read else 0.0, 3)
     if status == "ok":
-        if batch.rows_read == 0:
-            status, error = "blocked", "the feed has no records; catalog left unchanged"
-        elif ratio > src.max_reject_ratio:
-            status, error = "blocked", (f"{ratio:.0%} of rows were rejected (limit {src.max_reject_ratio:.0%}); "
-                                        "catalog left unchanged")
+        error = guard(batch, src)
+        if error:
+            status = "blocked"
         else:
-            keep = {r.item_id for r in batch.rejected if r.item_id}
-            metrics.update(vars(store.apply(src.name, run_id, batch.items, keep)))
+            metrics.update(vars(store.apply(src.name, run_id, batch.items, keep_ids(batch))))
 
     metrics["duration_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     run = RunRecord(run_id, src.name, started, _now(), status, error, metrics)

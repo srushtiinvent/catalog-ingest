@@ -26,6 +26,7 @@ don't read logs.
 | Guard | If the feed is empty, or more rows are rejected than the source allows (`max_reject_ratio`, default 50%), the run is **blocked** and nothing is written. | `catalog_ingest/pipeline.py` |
 | Write | SQLite, keyed by (source, item id) with a content hash: unchanged items aren't rewritten, so re-runs are idempotent. One run is one transaction. Items missing from a feed are marked removed, not deleted. Items rejected this run keep their last good version. | `catalog_ingest/store.py` |
 | Report | Rejected rows go to `reports/<run_id>.csv` (location, code, field, message, raw row) and the database. Each run records metrics and counts partner fields that didn't map to the catalog. | `catalog_ingest/pipeline.py` |
+| Sandbox | "Be the partner" on the website: a visitor edits a partner's feed as a table and sends it. The same `process`, guard and `Store.apply` run against a throwaway SQLite file, and the reply lists what was inserted, updated (field by field), removed and held back. Nothing is stored between requests, so visitors can't change the shared catalog or see each other's edits. | `catalog_ingest/sandbox.py` |
 | Observe | One JSON log line per event. `/api/health` and `/api/status` (last run, last success, stale flag per source). The CLI exits 1 if any source is not ok. | `catalog_ingest/logs.py`, `catalog_ingest/api.py` |
 
 ## Run it
@@ -96,6 +97,8 @@ A missing category is stored as `uncategorized`. Leave `categories` out to accep
 | `GET /api/sources/{name}/items` | the current catalog for that source |
 | `POST /api/run` | re-runs every source (6 per minute per IP; used by the website) |
 | `POST /api/check` | normalises one record without storing it (used by "Try to break it") |
+| `GET /api/sources/{name}/sandbox` | the partner's feed as table rows, one column per mapped field |
+| `POST /api/sandbox` | `{source, rows, previous}`: ingests `rows` into a throwaway catalog built from `previous` (the partner's real feed if omitted) and returns inserted, updated, removed and rejected rows. At most 100 rows; 30 requests a minute per visitor |
 
 A source is **healthy** when its last run was `ok` and its last success is newer than `stale_after_hours` (24 by default).
 
@@ -165,8 +168,8 @@ Fields partners send that the catalog has no place for are counted on every run.
 
 ## Tests
 
-`pytest -q` runs 79 tests: price, availability, currency, category and modifier parsing; CSV, JSON and XML readers including
-malformed rows and broken files; idempotent re-runs, updates, removals, the reject guard and rollback; HTTP retries,
+`pytest -q` runs 84 tests: price, availability, currency, category and modifier parsing; CSV, JSON and XML readers including
+malformed rows and broken files; idempotent re-runs, updates, removals, the reject guard and rollback; the sandbox's insert/update/remove/reject report; HTTP retries,
 backoff, `Retry-After` and non-retried 4xx (with a mocked partner server); and the API. CI runs them on Python 3.11
 and 3.12, ingests the fixtures, and builds the website.
 
@@ -182,7 +185,7 @@ and 3.12, ingests the fixtures, and builds the website.
 ## Layout
 
 ```
-catalog_ingest/   schema, config, readers, normalize, store, fetch, pipeline, logs, api, CLI (__main__)
+catalog_ingest/   schema, config, readers, normalize, store, fetch, pipeline, sandbox, logs, api, CLI (__main__)
 fixtures/         the three messy partner feeds
 sources.toml      partner field mappings and settings
 tests/            pytest suite

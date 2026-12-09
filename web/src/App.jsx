@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ago, getFeed, getItems, getRejections, getStatus, runAll } from './api.js'
 import Gaps from './Gaps.jsx'
 import Lane from './Lane.jsx'
+import Partner from './Partner.jsx'
 import Playground from './Playground.jsx'
 import Receipts from './Receipts.jsx'
 
@@ -134,6 +135,9 @@ export default function App() {
 
         <h2 className="section-title"><span>Try to break it</span><small>edit a row and watch the checks react</small></h2>
         <Playground />
+
+        <h2 className="section-title"><span>Be the partner</span><small>change a menu, send the feed, see what the catalog does</small></h2>
+        <Partner />
 
         <h2 className="section-title"><span>What didn't fit</span><small>partner data the catalog has no place for yet</small></h2>
         <Gaps sources={sources} repo={REPO} />

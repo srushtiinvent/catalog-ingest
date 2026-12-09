@@ -36,3 +36,10 @@ export function ago(iso) {
   if (s < 86400) return `${Math.round(s / 3600)} h ago`
   return `${Math.round(s / 86400)} days ago`
 }
+
+export const getSandbox = (s) => call(`/api/sources/${s}/sandbox`)
+export const sendSandbox = (source, rows, previous) => call('/api/sandbox', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ source, rows, previous }),
+})

@@ -7,6 +7,8 @@
     GET  /api/sources/{name}/feed         the start of the raw feed (for the website)
     POST /api/run                         re-run the demo feeds (rate-limited)
     POST /api/check                       normalise one record without storing it
+    GET  /api/sources/{name}/sandbox      a partner's feed as an editable table
+    POST /api/sandbox                     ingest an edited copy into a throwaway catalog and report the changes
 """
 from __future__ import annotations
 
@@ -24,10 +26,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from . import logs
-from .config import SourceConfig, load_config
-from .normalize import clean_text
-from .pipeline import check_record, ingest_all
-from .readers import get_path
+from .config import load_config
+from . import sandbox
+from .pipeline import check_record, ingest_all, row_label
 from .store import Store, as_dict
 
 WEB_DIST = Path(__file__).resolve().parents[1] / "web" / "dist"
@@ -46,18 +47,24 @@ class CheckRequest(BaseModel):
         return v
 
 
-def label(src: SourceConfig, raw: Any) -> str | None:
-    """A human name for a rejected row: its item name, or its id when the name is missing."""
-    if not isinstance(raw, dict):
-        return None
-    for path in (src.fields.name, src.fields.item_id):
-        v = get_path(raw, path)
-        if isinstance(v, float) and v.is_integer():
-            v = int(v)
-        text = clean_text(v)
-        if text:
-            return text[:80]
-    return None
+Row = dict[str, str]
+
+
+class SandboxRequest(BaseModel):
+    """A visitor's edited copy of one partner's feed. `previous` is the copy they sent last time
+    (None the first time, meaning the partner's real feed)."""
+
+    source: str
+    rows: list[Row] = Field(max_length=100)
+    previous: list[Row] | None = Field(default=None, max_length=100)
+
+    @field_validator("rows", "previous")
+    @classmethod
+    def small_cells(cls, v: list[Row] | None) -> list[Row] | None:
+        for row in v or []:
+            if len(row) > 20 or any(len(k) > 100 or len(val) > 300 for k, val in row.items()):
+                raise ValueError("rows must be short")
+        return v
 
 
 def _client_ip(request: Request) -> str:
@@ -69,10 +76,10 @@ def _client_ip(request: Request) -> str:
 def create_app(config_path: str | None = None) -> FastAPI:
     config = load_config(config_path or os.environ.get("CATALOG_CONFIG", "sources.toml"))
     store = Store(config.path(config.settings.db_path))
-    hits: dict[str, deque] = defaultdict(deque)
+    hits: dict[tuple[str, str], deque] = defaultdict(deque)
 
-    def rate_limit(request: Request, per_minute: int) -> None:
-        now, q = time.monotonic(), hits[_client_ip(request)]
+    def rate_limit(request: Request, per_minute: int, bucket: str = "run") -> None:
+        now, q = time.monotonic(), hits[(bucket, _client_ip(request))]
         while q and now - q[0] > 60:
             q.popleft()
         if len(q) >= per_minute:
@@ -127,7 +134,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
         if last is None:
             return {"run_id": None, "rejections": []}
         rows = store.rejections(last.run_id, min(max(limit, 1), 500))
-        return {"run_id": last.run_id, "rejections": [{**r, "label": label(src, r["raw"])} for r in rows]}
+        return {"run_id": last.run_id, "rejections": [{**r, "label": row_label(src, r["raw"])} for r in rows]}
 
     @app.get("/api/sources/{name}/items")
     def items(name: str):
@@ -155,6 +162,18 @@ def create_app(config_path: str | None = None) -> FastAPI:
     @app.post("/api/check")
     def check(req: CheckRequest):
         return check_record(source_or_404(req.source), req.record)
+
+    @app.get("/api/sources/{name}/sandbox")
+    def sandbox_start(name: str):
+        src = source_or_404(name)
+        return {"columns": sandbox.columns(src), "rows": sandbox.starting_rows(src, config)}
+
+    @app.post("/api/sandbox")
+    def sandbox_run(req: SandboxRequest, request: Request):
+        rate_limit(request, 30, "sandbox")
+        src = source_or_404(req.source)
+        previous = req.previous if req.previous is not None else sandbox.starting_rows(src, config)
+        return sandbox.run(src, previous, req.rows)
 
     if WEB_DIST.exists():
         app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")

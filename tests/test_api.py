@@ -85,3 +85,16 @@ def test_check_rejects_a_category_the_partner_does_not_have(client):
     assert bad["ok"] is False and bad["code"] == "unknown_category"
     status = client.get("/api/status").json()
     assert "Starters" in next(s for s in status["sources"] if s["name"] == "spice_route")["categories"]
+
+
+def test_sandbox_endpoints(client):
+    start = client.get("/api/sources/wellcare/sandbox").json()
+    assert [c["key"] for c in start["columns"]][:3] == ["item_id", "name", "price"] and len(start["rows"]) == 15
+    rows = [dict(r) for r in start["rows"]]
+    rows[0]["mrp"] = "35.00"
+    r = client.post("/api/sandbox", json={"source": "wellcare", "rows": rows}).json()
+    assert r["status"] == "ok" and r["counts"]["updated"] == 1 and r["updated"][0]["changes"][0]["after"] == "35.00"
+    again = client.post("/api/sandbox", json={"source": "wellcare", "previous": rows, "rows": rows}).json()
+    assert again["counts"]["updated"] == 0 and again["counts"]["unchanged"] == 9
+    too_big = client.post("/api/sandbox", json={"source": "wellcare", "rows": [{"name": "x" * 400}]})
+    assert too_big.status_code == 422

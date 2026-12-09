@@ -102,3 +102,28 @@ export function buildRecord(fields, values) {
   })
   return out
 }
+
+// One-click edits for "Be the partner". `match` finds the first row whose field equals the value.
+export const IDEAS = {
+  spice_route: [
+    { label: '🍨 Kulfi back in stock', op: 'set', match: ['Item Name', 'Kulfi'], field: 'In Stock', value: 'yes' },
+    { label: '💸 Paneer Tikka now ₹259', op: 'set', match: ['SKU', 'SR-001'], field: 'Price (INR)', value: '259' },
+    { label: '➕ New dish: Rasmalai', op: 'add', row: { SKU: 'SR-030', 'Item Name': 'Rasmalai', Category: 'Desserts', 'Price (INR)': '139', 'In Stock': 'yes', 'Add-ons': '' } },
+    { label: '🗑️ Stop selling Chicken Biryani', op: 'remove', match: ['Item Name', 'Chicken Biryani'] },
+    { label: '💥 Typo: Masala Dosa "12O"', op: 'set', match: ['Item Name', 'Masala Dosa'], field: 'Price (INR)', value: '12O' },
+  ],
+  freshmart: [
+    { label: '🍚 Basmati rice back in stock', op: 'set', match: ['productId', '50016'], field: 'stock_status', value: 'IN_STOCK' },
+    { label: '🥚 Eggs: BACKORDER → LOW_STOCK', op: 'set', match: ['productId', '50022'], field: 'stock_status', value: 'LOW_STOCK' },
+    { label: '🍅 Tomato now ₹55', op: 'set', match: ['productId', '50013'], field: 'price.amount_minor', value: '5500' },
+    { label: '➕ New: Amul Paneer 200g', op: 'add', row: { productId: '50030', title: 'Amul Paneer 200g', 'price.amount_minor': '9000', 'price.currency': 'INR', 'dept.l1': 'Dairy', stock_status: 'IN_STOCK', options: '' } },
+    { label: '🗑️ Stop selling Coca-Cola', op: 'remove', match: ['productId', '50023'] },
+  ],
+  wellcare: [
+    { label: '🧃 ORS back in stock', op: 'set', match: ['@sku', 'WC-1007'], field: 'status', value: 'active' },
+    { label: '🩹 Cough syrup off hold', op: 'set', match: ['@sku', 'WC-1012'], field: 'status', value: 'active' },
+    { label: '💊 Paracetamol now ₹32', op: 'set', match: ['@sku', 'WC-1001'], field: 'mrp', value: '32.00' },
+    { label: '➕ New: Vitamin D3', op: 'add', row: { '@sku': 'WC-1020', name: 'Vitamin D3 60K (Strip of 4)', mrp: '145', category: 'Vitamins', status: 'active' } },
+    { label: '🗑️ Stop selling sunscreen', op: 'remove', match: ['@sku', 'WC-1014'] },
+  ],
+}
