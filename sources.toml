@@ -1,0 +1,53 @@
+# Partner feeds. Paths are relative to this file. The three partners are made up;
+# their files in fixtures/ are deliberately messy to exercise every rejection path.
+
+[settings]
+db_path = "catalog.db"
+report_dir = "reports"
+stale_after_hours = 24
+
+# A restaurant sending a CSV export from its POS system.
+[sources.spice_route]
+format = "csv"
+location = "fixtures/spice_route_menu.csv"
+currency = "INR"
+[sources.spice_route.fields]
+item_id = "SKU"
+name = "Item Name"
+category = "Category"
+price = "Price (INR)"
+available = "In Stock"
+modifiers = "Add-ons"
+
+# A supermarket sending nested JSON with prices in paise.
+[sources.freshmart]
+format = "json"
+location = "fixtures/freshmart_catalog.json"
+records_path = "data.products"
+currency = "INR"
+price_unit = "minor"
+modifier_name = "label"
+modifier_price = "price_minor"
+[sources.freshmart.availability]
+LOW_STOCK = true
+[sources.freshmart.fields]
+item_id = "productId"
+name = "title"
+price = "price.amount_minor"
+currency = "price.currency"
+category = "dept.l1"
+available = "stock_status"
+modifiers = "options"
+
+# A pharmacy sending an XML feed.
+[sources.wellcare]
+format = "xml"
+location = "fixtures/wellcare_pharmacy.xml"
+records_path = "item"
+currency = "INR"
+[sources.wellcare.fields]
+item_id = "@sku"
+name = "name"
+price = "mrp"
+category = "category"
+available = "status"

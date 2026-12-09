@@ -1,0 +1,23 @@
+{
+  "meta": {"store_id": "FM-BLR-07", "generated_at": "2026-12-09T06:00:00+05:30", "schema_version": 3},
+  "data": {
+    "products": [
+      {"productId": 50012, "title": "Amul Butter 500g", "price": {"amount_minor": 27500, "currency": "INR"}, "dept": {"l1": "Dairy", "l2": "Butter"}, "stock_status": "IN_STOCK", "pack_size": "500 g", "barcode": "8901262010016"},
+      {"productId": "50013", "title": "Tomato", "price": {"amount_minor": 4000, "currency": "INR"}, "dept": {"l1": "Vegetables", "l2": "Fresh"}, "stock_status": "IN_STOCK", "sold_by_weight": true, "unit": "per kg"},
+      {"productId": 50014.0, "title": "Toned Milk 1L", "price": {"amount_minor": 5400, "currency": "inr"}, "dept": {"l1": "Dairy", "l2": "Milk"}, "stock_status": "LOW_STOCK", "pack_size": "1 L"},
+      {"productId": 50015, "title": null, "price": {"amount_minor": 9900, "currency": "INR"}, "dept": {"l1": "Snacks", "l2": "Chips"}, "stock_status": "IN_STOCK"},
+      {"productId": 50016, "title": "India Gate Basmati Rice 5kg", "price": {"amount_minor": "62000", "currency": "INR"}, "dept": {"l1": "Staples", "l2": "Rice"}, "stock_status": "OUT_OF_STOCK", "pack_size": "5 kg"},
+      {"productId": 50017, "title": "Figaro Olive Oil 1L", "price": {"amount_minor": 89999.5, "currency": "INR"}, "dept": {"l1": "Staples", "l2": "Oil"}, "stock_status": "IN_STOCK"},
+      {"productId": 50018, "title": "Imported Cheddar 200g", "price": {"amount_minor": 120000, "currency": "USD"}, "dept": {"l1": "Dairy", "l2": "Cheese"}, "stock_status": "IN_STOCK"},
+      {"productId": 50012, "title": "Amul Butter 500g", "price": {"amount_minor": 26500, "currency": "INR"}, "dept": {"l1": "Dairy", "l2": "Butter"}, "stock_status": "IN_STOCK", "pack_size": "500 g"},
+      "UNPARSEABLE ROW 50019",
+      {"productId": 50020, "title": "Breakfast Combo: Bread + Eggs", "price": {"amount_minor": 11000, "currency": "INR"}, "dept": {"l1": "Combos", "l2": "Breakfast"}, "stock_status": "IN_STOCK", "bundle_items": [50021, 50022]},
+      {"productId": 50021, "title": "Brown Bread", "price": {"amount_minor": 5500, "currency": "INR"}, "dept": {"l1": "Bakery", "l2": "Bread"}, "stock_status": "IN_STOCK", "options": [{"label": "Sliced", "price_minor": 0}, {"label": "Gift wrap", "price_minor": 2000}]},
+      {"productId": 50022, "title": "Farm Eggs (6 pcs)", "price": {"amount_minor": 6000, "currency": "INR"}, "dept": {"l1": "Dairy", "l2": "Eggs"}, "stock_status": "BACKORDER"},
+      {"productId": 50023, "title": "Coca-Cola 750ml", "price": {"amount_minor": 4000, "currency": "INR"}, "dept": {"l1": "Beverages", "l2": "Soft drinks"}, "stock_status": "IN_STOCK", "variants": [{"size": "750 ml", "price_minor": 4000}, {"size": "2 L", "price_minor": 9500}]},
+      {"productId": 50024, "title": "Bananas (Robusta)", "price": {"amount_minor": 6000, "currency": "INR"}, "dept": {"l1": "Fruits", "l2": "Fresh"}, "stock_status": "IN_STOCK", "sold_by_weight": true, "unit": "per dozen"},
+      {"productId": 50025, "title": "Surf Excel 1kg", "price": {"amount_minor": 23000, "currency": "INR"}, "dept": {"l1": "Household", "l2": "Detergent"}, "stock_status": "IN_STOCK", "pack_size": "1 kg", "mrp_minor": 25000},
+      {"productId": 50026, "title": "Maggi Noodles (4 pack)", "price": {"amount_minor": 5600, "currency": "INR"}, "dept": {"l1": "Snacks", "l2": "Instant food"}, "stock_status": "IN_STOCK"}
+    ]
+  }
+}

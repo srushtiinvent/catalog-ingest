@@ -1,0 +1,26 @@
+﻿SKU,Item Name,Category,Price (INR),In Stock,Add-ons,Spice Level,Veg/Non-Veg
+SR-001,Paneer Tikka,Starters,₹ 249.00,yes,"Extra cheese:30; Mint chutney:0",Medium,Veg
+SR-002,  Chicken   65 ,Starters,Rs. 279,Y,,Hot,Non-Veg
+SR-003,Family Thali,Mains,"1,099",yes,,Medium,Veg
+SR-004,Butter Naan,Breads,45,TRUE,Garlic:10|Butter:15,Mild,Veg
+SR-005,Gulab Jamun,Desserts,,yes,,,Veg
+SR-006,Masala Chaas,Beverages,abc,yes,,,Veg
+SR-004,Butter Naan,Breads,45,TRUE,Garlic:10|Butter:15,Mild,Veg
+,Veg Biryani,Mains,299,yes,,Medium,Veg
+SR-009,Sweet Lassi,Beverages,-20,yes,,,Veg
+SR-010,Kulfi,Desserts,89,maybe,,,Veg
+SR-011,Raita,Sides,49
+SR-012,Jeera Rice,Mains,159,no,Extra ghee:abc,Mild,Veg
+SR-013,Tandoori Roti,Breads,25,out of stock,,,Veg
+SR-014,Masala Papad,Starters,"12,50",yes,,Mild,Veg
+SR-001,Paneer Tikka,Starters,269,yes,"Extra cheese:30; Mint chutney:0",Medium,Veg
+SR-015,Chicken Biryani,Mains,349,yes,Raita:39,Hot,Non-Veg
+SR-016,Mango Lassi,Beverages,99,yes,,,Veg
+SR-017,Dal Makhani,Mains,229,yes,Extra butter:20,Mild,Veg
+SR-018,Fish Curry (Market Price),Mains,MRP,yes,,Hot,Non-Veg
+SR-019,Masala Dosa,Breakfast,129,yes,Extra sambar:15,Mild,Veg
+SR-020,Filter Coffee,Beverages,49,yes,,,Veg
+SR-021,Idli (2 pcs),Breakfast,69,yes,Extra chutney:10,Mild,Veg
+SR-022,Chole Bhature,Mains,189,yes,,Medium,Veg
+SR-023,Gajar Halwa,Desserts,119,no,,,Veg
+SR-024,Fresh Lime Soda,Beverages,79,yes,Sweet:0|Salted:0,,Veg

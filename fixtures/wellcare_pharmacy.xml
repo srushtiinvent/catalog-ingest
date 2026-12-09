@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog partner="WellCare Pharmacy" exported="2026-12-09">
+  <item sku="WC-1001"><name>Paracetamol 500mg (Strip of 15)</name><mrp>30.50</mrp><category>Pain Relief</category><status>active</status><rx_required>false</rx_required></item>
+  <item sku="WC-1002"><name>Cetirizine 10mg (Strip of 10)</name><mrp>₹45</mrp><category>Allergy</category><status>active</status><rx_required>false</rx_required></item>
+  <item sku="WC-1003"><name>Amoxicillin 500mg (Strip of 10)</name><mrp>120</mrp><category>Antibiotics</category><status>active</status><rx_required>true</rx_required></item>
+  <item sku="WC-1004"><name></name><mrp>65</mrp><category>Vitamins</category><status>active</status></item>
+  <item><name>Digital Thermometer</name><mrp>199</mrp><category>Devices</category><status>active</status></item>
+  <item sku="WC-1006"><name>Vitamin C 500mg (Pack of 60)</name><mrp>N/A</mrp><category>Vitamins</category><status>active</status></item>
+  <item sku="WC-1007"><name>ORS Sachet (Orange)</name><mrp>21</mrp><category>Hydration</category><status>discontinued</status></item>
+  <item sku="WC-1002"><name>Cetirizine 10mg (Strip of 10)</name><mrp>₹45</mrp><category>Allergy</category><status>active</status><rx_required>false</rx_required></item>
+  <item sku="WC-1008"><name>Hand Sanitizer 500ml</name><mrp>250.999</mrp><category>Hygiene</category><status>active</status></item>
+  <item sku="WC-1009"><name>Baby Diapers (M, 40 pcs)</name><mrp>799</mrp><discount_price>649</discount_price><category>Baby Care</category><status>active</status></item>
+  <item sku="WC-1010"><name>Insulin Pen</name><mrp>450</mrp><category>Diabetes</category><status>active</status><rx_required>true</rx_required><storage>refrigerated</storage></item>
+  <item sku="WC-1011"><name>Clinical Thermometer</name><mrp>149</mrp><category>Devices</category><status> Active </status></item>
+  <item sku="WC-1012"><name>Cough Syrup 100ml</name><mrp>95</mrp><category>Cold &amp; Cough</category><status>on hold</status><rx_required>false</rx_required></item>
+  <item sku="WC-1013"><name>Band-Aid (Pack of 20)</name><mrp>60</mrp><category>First Aid</category><status>active</status></item>
+  <item sku="WC-1014"><name>Sunscreen SPF 50 (50ml)</name><mrp>375.00</mrp><category>Skin Care</category><status>active</status><age_restricted>false</age_restricted></item>
+</catalog>
