@@ -87,7 +87,7 @@ Unknown keys in the config are errors, so a typo fails loudly instead of being i
 |---|---|
 | `GET /api/health` (also `HEAD`) | `{"ok": true, "db": "ok"}`, or 503 if the database can't be read |
 | `GET /api/status` | per source: last run (status, error, metrics), last success time, `stale`, `healthy`, item count; plus an overall `ok` |
-| `GET /api/sources/{name}/rejections?limit=100` | rejected rows of the last run |
+| `GET /api/sources/{name}/rejections?limit=100` | rejected rows of the last run, each with a `label` (the item name, or its id when the name is missing) |
 | `GET /api/sources/{name}/items` | the current catalog for that source |
 | `POST /api/run` | re-runs every source (6 per minute per IP; used by the website) |
 | `POST /api/check` | normalises one record without storing it (used by "Try to break it") |
@@ -159,7 +159,7 @@ Fields partners send that the catalog has no place for are counted on every run.
 
 ## Tests
 
-`pytest -q` runs 72 tests: price, availability, currency and modifier parsing; CSV, JSON and XML readers including
+`pytest -q` runs 73 tests: price, availability, currency and modifier parsing; CSV, JSON and XML readers including
 malformed rows and broken files; idempotent re-runs, updates, removals, the reject guard and rollback; HTTP retries,
 backoff, `Retry-After` and non-retried 4xx (with a mocked partner server); and the API. CI runs them on Python 3.11
 and 3.12, ingests the fixtures, and builds the website.

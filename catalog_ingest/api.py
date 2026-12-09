@@ -24,8 +24,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from . import logs
-from .config import load_config
+from .config import SourceConfig, load_config
+from .normalize import clean_text
 from .pipeline import check_record, ingest_all
+from .readers import get_path
 from .store import Store, as_dict
 
 WEB_DIST = Path(__file__).resolve().parents[1] / "web" / "dist"
@@ -42,6 +44,20 @@ class CheckRequest(BaseModel):
             if len(str(k)) > 100 or len(str(val)) > 1000:
                 raise ValueError("record fields must be short")
         return v
+
+
+def label(src: SourceConfig, raw: Any) -> str | None:
+    """A human name for a rejected row: its item name, or its id when the name is missing."""
+    if not isinstance(raw, dict):
+        return None
+    for path in (src.fields.name, src.fields.item_id):
+        v = get_path(raw, path)
+        if isinstance(v, float) and v.is_integer():
+            v = int(v)
+        text = clean_text(v)
+        if text:
+            return text[:80]
+    return None
 
 
 def _client_ip(request: Request) -> str:
@@ -106,11 +122,12 @@ def create_app(config_path: str | None = None) -> FastAPI:
 
     @app.get("/api/sources/{name}/rejections")
     def rejections(name: str, limit: int = 100):
-        source_or_404(name)
+        src = source_or_404(name)
         last = store.last_run(name)
         if last is None:
             return {"run_id": None, "rejections": []}
-        return {"run_id": last.run_id, "rejections": store.rejections(last.run_id, min(max(limit, 1), 500))}
+        rows = store.rejections(last.run_id, min(max(limit, 1), 500))
+        return {"run_id": last.run_id, "rejections": [{**r, "label": label(src, r["raw"])} for r in rows]}
 
     @app.get("/api/sources/{name}/items")
     def items(name: str):

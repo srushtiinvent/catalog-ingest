@@ -74,7 +74,7 @@ export default function Lane({ src, d, play }) {
             <div className="chips">
               {rejected.map((r, i) => (
                 <span className="chip bad" key={`${play}-${r.location}-${i}`} style={{ animationDelay: `${(items.length + i) * 45}ms` }} title={r.message}>
-                  {r.location} <em>{SHORT[r.code] || r.code}</em>
+                  <span className="loc">{r.location}</span>{r.label ? <b className="lbl">{r.label}</b> : null}<em>{SHORT[r.code] || r.code}</em>
                 </span>
               ))}
             </div>

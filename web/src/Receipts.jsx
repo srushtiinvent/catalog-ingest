@@ -7,7 +7,7 @@ function Line({ r }) {
     <li>
       <button className="r-line" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className="r-loc">{r.location}</span>
-        <span className="r-msg">{r.message}</span>
+        <span className="r-msg">{r.label ? <b className="r-label">{r.label}: </b> : null}{r.message}</span>
         <span className="r-code">{r.code}</span>
       </button>
       {open ? <pre className="r-raw">{JSON.stringify(r.raw, null, 2)}</pre> : null}

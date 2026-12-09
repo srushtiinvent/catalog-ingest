@@ -63,7 +63,9 @@ def read_csv(text: str, cfg: SourceConfig) -> Iterator[RawRecord]:
         if not any(v.strip() for v in values):
             continue  # blank or whitespace-only line
         if len(values) != len(header):
-            yield RawRecord(loc, None, f"row has {len(values)} fields, header has {len(header)}")
+            # Keep what the row did contain, so the report can still say which item it was.
+            partial = {k: v for k, v in row.items() if v is not None}
+            yield RawRecord(loc, partial, f"row has {len(values)} fields, header has {len(header)}")
             continue
         yield RawRecord(loc, dict(row))
 

@@ -64,3 +64,14 @@ def test_check_one_record(client):
 def test_run_is_rate_limited(client):
     codes = [client.post("/api/run").status_code for _ in range(7)]
     assert codes[:6] == [200] * 6 and codes[6] == 429
+
+
+def test_rejections_name_the_item(client):
+    by_loc = {r["location"]: r["label"] for r in client.get("/api/sources/spice_route/rejections").json()["rejections"]}
+    assert by_loc["line 7"] == "Masala Chaas"
+    assert by_loc["line 12"] == "Raita"          # broken row: what it did contain is kept
+    by_loc = {r["location"]: r["label"] for r in client.get("/api/sources/wellcare/rejections").json()["rejections"]}
+    assert by_loc["<item> #4"] == "WC-1004"      # no name, so the id is used
+    assert by_loc["<item> #6"] == "Vitamin C 500mg (Pack of 60)"
+    fm = {r["location"]: r["label"] for r in client.get("/api/sources/freshmart/rejections").json()["rejections"]}
+    assert fm["data.products[8]"] is None        # not an object: nothing to name
