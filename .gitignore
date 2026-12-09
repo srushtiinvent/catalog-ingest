@@ -5,3 +5,5 @@ __pycache__/
 # local run output
 *.db
 reports/
+web/node_modules/
+web/dist/
