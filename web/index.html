@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="day">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,9 +9,48 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@500;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <script>
+      // Light for every new visit; a dark choice lasts for this tab only. Set before paint, so the loader matches.
+      try { if (sessionStorage.getItem('ck-theme') === 'night') document.documentElement.dataset.theme = 'night' } catch (e) {}
+    </script>
+    <style>
+      /* The loading screen lives here, not in the app's CSS, so it shows before any JavaScript has loaded. */
+      .loader { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; text-align: center;
+        background: #FFF6E9 radial-gradient(#F0DFC4 1.6px, transparent 1.7px) 0 0 / 22px 22px; color: #2B2140;
+        font-family: Nunito, system-ui, sans-serif; transition: opacity .35s ease, visibility .35s; }
+      [data-theme='night'] .loader { background-color: #0E0B08; background-image: radial-gradient(#2B241C 1.6px, transparent 1.7px); color: #FFF6E9; }
+      .loader.done { opacity: 0; visibility: hidden; }
+      .loader-box { display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 460px; }
+      .loader-logo { font-size: 54px; width: 92px; height: 92px; display: grid; place-items: center; border-radius: 22px;
+        background: #F2C25B; border: 4px solid #2B2140; box-shadow: 6px 6px 0 #2B2140; animation: ck-bounce 1s ease-in-out infinite; }
+      [data-theme='night'] .loader-logo { border-color: #F2E2C4; box-shadow: 6px 6px 0 #B08F5F; }
+      .loader-title { font-family: Bungee, system-ui, sans-serif; font-size: 26px; letter-spacing: .02em; margin: 6px 0 0; }
+      .loader-belt { position: relative; width: 280px; max-width: 80vw; height: 46px; overflow: hidden; border: 4px solid currentColor; border-radius: 14px;
+        background: repeating-linear-gradient(90deg, rgba(128,110,90,.25) 0 8px, transparent 8px 22px); background-size: 22px 100%;
+        animation: ck-belt .6s linear infinite; }
+      .loader-belt span { position: absolute; top: 6px; font-size: 24px; animation: ck-ride 3s linear infinite; }
+      .loader-belt span:nth-child(2) { animation-delay: -1s; }
+      .loader-belt span:nth-child(3) { animation-delay: -2s; }
+      .loader-msg { min-height: 1.6em; margin: 0; font-weight: 900; font-size: 17px; }
+      .loader-note { margin: 0; font-weight: 700; font-size: 14px; opacity: .75; min-height: 2.8em; }
+      .loader-retry { font: inherit; font-weight: 900; padding: 8px 16px; border: 3px solid currentColor; border-radius: 12px; background: #5BD9A8; color: #2B2140; cursor: pointer; }
+      @keyframes ck-bounce { 50% { transform: translateY(-10px) rotate(-4deg); } }
+      @keyframes ck-belt { to { background-position: 22px 0; } }
+      @keyframes ck-ride { from { left: -34px; } to { left: 100%; } }
+      @media (prefers-reduced-motion: reduce) { .loader-logo, .loader-belt, .loader-belt span { animation: none; } .loader-belt span:nth-child(1) { left: 20%; } .loader-belt span:nth-child(2) { left: 45%; } .loader-belt span:nth-child(3) { left: 70%; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="loader" role="status" aria-live="polite">
+        <div class="loader-box">
+          <div class="loader-logo" aria-hidden="true">🧺</div>
+          <p class="loader-title">Catalog Kitchen</p>
+          <div class="loader-belt" aria-hidden="true"><span>🍛</span><span>🛒</span><span>💊</span></div>
+          <p class="loader-msg">Opening the kitchen…</p>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

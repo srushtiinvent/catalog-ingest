@@ -2,19 +2,20 @@ import { useEffect, useState } from 'react'
 import { ago, getFeed, getItems, getRejections, getStatus, runAll } from './api.js'
 import Gaps from './Gaps.jsx'
 import Lane from './Lane.jsx'
+import Loader from './Loader.jsx'
 import Partner from './Partner.jsx'
 import Playground from './Playground.jsx'
 import Receipts from './Receipts.jsx'
 
-const REPO = 'https://github.com/srushtiinvent/catalog-kitchen'
+const REPO = 'https://github.com/srushtiinvent/catalog-ingest'
 
 function useTheme() {
-  const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem('ck-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day') } catch { return 'day' }
-  })
+  // A new visit always starts light, whatever the system setting. The moon button's choice lasts for this tab only
+  // (sessionStorage), so a reload keeps it, loading screen included, but a new visitor or new tab starts light again.
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme === 'night' ? 'night' : 'day')
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    try { localStorage.setItem('ck-theme', theme) } catch { /* private mode */ }
+    try { sessionStorage.setItem('ck-theme', theme) } catch { /* private mode */ }
   }, [theme])
   return [theme, setTheme]
 }
@@ -45,7 +46,29 @@ export default function App() {
     setStatus(st)
   }
 
-  useEffect(() => { load().catch(() => setError("Couldn't reach the server. It may be waking up: try again in a minute.")) }, [])
+  // First load. On free hosting the server may be asleep, so keep retrying for up to 90 s before giving up.
+  const [boot, setBoot] = useState({ slow: false, failed: false, attempt: 0 })
+  const [ready, setReady] = useState(false)   // data loaded AND the loader has had its minimum time
+  useEffect(() => {
+    let alive = true
+    const started = Date.now()
+    const slow = setTimeout(() => alive && setBoot((b) => ({ ...b, slow: true })), 4000)
+    const minShow = new Promise((r) => setTimeout(r, 2500))  // long enough to see, even when the server is quick
+    async function attempt() {
+      try {
+        await Promise.all([load(), minShow])
+        clearTimeout(slow)
+        if (alive) setReady(true)
+      } catch {
+        if (!alive) return
+        if (Date.now() - started < 90000) setTimeout(attempt, 3000)
+        else { clearTimeout(slow); setBoot((b) => ({ ...b, failed: true })) }
+      }
+    }
+    attempt()
+    return () => { alive = false; clearTimeout(slow) }
+  }, [boot.attempt])
+  const retry = () => setBoot((b) => ({ slow: true, failed: false, attempt: b.attempt + 1 }))
 
   async function run() {
     setRunning(true); setError('')
@@ -71,6 +94,7 @@ export default function App() {
 
   return (
     <>
+      <Loader done={ready} slow={boot.slow} failed={boot.failed} onRetry={retry} />
       <header className="top">
         <a className="brand" href="#">
           <span className="crate-logo" aria-hidden="true">🧺</span>
