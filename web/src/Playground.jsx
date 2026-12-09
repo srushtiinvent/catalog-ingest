@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { checkRecord, money } from './api.js'
+import { checkRecord, getStatus, money } from './api.js'
 import { PARTNERS, buildRecord } from './partners.js'
 
 export default function Playground() {
@@ -10,6 +10,14 @@ export default function Playground() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const seq = useRef(0)
+  const [categories, setCategories] = useState({})
+
+  // Each partner's allowed categories come from the server's config, so the page never disagrees with it.
+  useEffect(() => {
+    getStatus()
+      .then((s) => setCategories(Object.fromEntries(s.sources.map((x) => [x.name, x.categories || []]))))
+      .catch(() => {})
+  }, [])
 
   function pick(name) {
     setSource(name)
@@ -51,6 +59,14 @@ export default function Playground() {
             <label key={f.path}>
               <span>{f.label}</span>
               <input value={values[i]} maxLength={200} onChange={(e) => set(i, e.target.value)} />
+              {f.category && categories[source]?.length ? (
+                <div className="cats">
+                  <small>Allowed:</small>
+                  {categories[source].map((c) => (
+                    <button key={c} type="button" className={'cat' + (c === values[i] ? ' on' : '')} onClick={() => set(i, c)}>{c}</button>
+                  ))}
+                </div>
+              ) : null}
             </label>
           ))}
           <div className="breaks">

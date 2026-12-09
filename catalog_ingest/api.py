@@ -111,7 +111,7 @@ def create_app(config_path: str | None = None) -> FastAPI:
             last, good = store.last_run(s.name), store.last_run(s.name, "ok")
             stale = good is None or now - datetime.fromisoformat(good.finished_at.replace("Z", "+00:00")) > stale_after
             out.append({
-                "name": s.name, "format": s.format,
+                "name": s.name, "format": s.format, "categories": s.categories,
                 "healthy": bool(last and last.status == "ok" and not stale),
                 "stale": stale,
                 "last_run": as_dict(last) if last else None,

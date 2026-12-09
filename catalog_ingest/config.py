@@ -39,6 +39,7 @@ class SourceConfig(BaseModel):
     records_path: str | None = None  # JSON: dotted path to the list of items; XML: the item tag
     availability: dict[str, bool] = Field(default_factory=dict)  # partner-specific status words
     default_available: bool | None = None  # used only when the feed has no availability value
+    categories: list[str] | None = None    # allowed categories; None accepts any text
     modifier_name: str = "name"      # keys inside JSON modifier objects
     modifier_price: str = "price"
     max_reject_ratio: float = Field(default=0.5, ge=0, le=1)  # above this, the run is blocked

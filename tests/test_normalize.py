@@ -3,7 +3,8 @@ from decimal import Decimal
 import pytest
 
 from catalog_ingest.config import FieldMap, SourceConfig
-from catalog_ingest.normalize import Rejection, normalize, parse_amount, parse_available, parse_modifiers
+from catalog_ingest.normalize import (Rejection, normalize, parse_amount, parse_available, parse_category,
+                                      parse_modifiers)
 
 
 def cfg(**over):
@@ -103,3 +104,22 @@ def test_currency_per_record_must_match_source():
     with pytest.raises(Rejection) as e:
         normalize({"id": "1", "name": "Tea", "p": {"amount": "10", "currency": "USD"}, "avail": "yes"}, c)
     assert e.value.code == "currency_mismatch"
+
+
+def test_category_matches_the_allowed_list_ignoring_case_and_spacing():
+    c = cfg(categories=["Main Course", "Starters"])
+    assert parse_category("  main   COURSE ", c) == "Main Course"
+    assert parse_category("Starters", c) == "Starters"
+
+
+@pytest.mark.parametrize("raw", ["Main c", "Mains", "Dessert"])
+def test_category_not_on_the_list_is_rejected(raw):
+    with pytest.raises(Rejection) as e:
+        parse_category(raw, cfg(categories=["Main Course", "Starters"]))
+    assert (e.value.code, e.value.field) == ("unknown_category", "category")
+
+
+def test_missing_category_is_uncategorized_and_no_list_accepts_any_text():
+    assert parse_category(None, cfg(categories=["Starters"])) == "uncategorized"
+    assert parse_category("  ", cfg(categories=["Starters"])) == "uncategorized"
+    assert parse_category("Whatever", cfg()) == "Whatever"

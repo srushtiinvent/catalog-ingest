@@ -11,6 +11,7 @@ stale_after_hours = 24
 format = "csv"
 location = "fixtures/spice_route_menu.csv"
 currency = "INR"
+categories = ["Starters", "Mains", "Breads", "Sides", "Desserts", "Beverages", "Breakfast"]
 [sources.spice_route.fields]
 item_id = "SKU"
 name = "Item Name"
@@ -28,6 +29,7 @@ currency = "INR"
 price_unit = "minor"
 modifier_name = "label"
 modifier_price = "price_minor"
+categories = ["Fruits", "Vegetables", "Dairy", "Bakery", "Staples", "Snacks", "Beverages", "Household", "Combos"]
 [sources.freshmart.availability]
 LOW_STOCK = true
 [sources.freshmart.fields]
@@ -45,6 +47,8 @@ format = "xml"
 location = "fixtures/wellcare_pharmacy.xml"
 records_path = "item"
 currency = "INR"
+categories = ["Pain Relief", "Cold & Cough", "Allergy", "Antibiotics", "Diabetes", "Vitamins", "First Aid",
+              "Hydration", "Hygiene", "Skin Care", "Baby Care", "Devices"]
 [sources.wellcare.fields]
 item_id = "@sku"
 name = "name"

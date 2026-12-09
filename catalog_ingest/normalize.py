@@ -98,6 +98,26 @@ def parse_currency(v: Any, cfg: SourceConfig) -> str:
     return cur
 
 
+def parse_category(v: Any, cfg: SourceConfig) -> str:
+    """Match the partner's category to the source's allowed list, ignoring case and spacing.
+
+    A missing category is stored as "uncategorized": the item is still sellable, and the
+    gap shows up in the catalog. A category that is present but not on the list is rejected,
+    because a typo ("Main c") would otherwise create a new menu section.
+    """
+    s = clean_text(v)
+    if s is None:
+        return "uncategorized"
+    if cfg.categories is None:
+        return s
+    key = " ".join(s.split()).casefold()
+    for allowed in cfg.categories:
+        if " ".join(allowed.split()).casefold() == key:
+            return allowed
+    raise Rejection("unknown_category", "category",
+                    f"category {s!r} is not one of {cfg.name}'s categories: {', '.join(cfg.categories)}")
+
+
 def parse_available(v: Any, cfg: SourceConfig) -> bool:
     if v is None or (isinstance(v, str) and not v.strip()):
         if cfg.default_available is None:
@@ -160,12 +180,12 @@ def normalize(data: dict[str, Any], cfg: SourceConfig) -> CatalogItem:
         raise Rejection("missing_field", "name", "name is missing")
     amount = parse_amount(get_path(data, f.price), cfg.price_unit, "price")
     currency = parse_currency(get_path(data, f.currency) if f.currency else None, cfg)
-    category = clean_text(get_path(data, f.category)) if f.category else None
+    category = parse_category(get_path(data, f.category) if f.category else None, cfg)
     available = parse_available(get_path(data, f.available) if f.available else None, cfg)
     modifiers = parse_modifiers(get_path(data, f.modifiers), cfg, currency) if f.modifiers else ()
     try:
         return CatalogItem(source=cfg.name, item_id=item_id, name=name, price=Money(amount=amount, currency=currency),
-                           category=category or "uncategorized", available=available, modifiers=modifiers)
+                           category=category, available=available, modifiers=modifiers)
     except ValidationError as e:
         err = e.errors()[0]
         where = ".".join(str(p) for p in err["loc"]) or None

@@ -21,7 +21,7 @@ don't read logs.
 | Fetch | Local file or HTTP(S). HTTP gets a timeout per attempt and retries with exponential backoff on timeouts, connection errors, 429 and 5xx (`Retry-After` honoured, capped at 30 s). Other 4xx fail at once. | `catalog_ingest/fetch.py` |
 | Read | CSV, JSON (nested, `records_path`) or XML (attributes as `@name`). Each record keeps its location: `line 7`, `data.products[3]`, `<item> #5`. A broken row becomes a rejection; a broken file fails the source. XML with a DOCTYPE is refused. | `catalog_ingest/readers.py` |
 | Normalise | Partner field names are mapped in `sources.toml`. Prices like `₹ 249.00`, `Rs. 279`, `1,099` or `27500` paise become decimals. Availability words (`Y`, `IN_STOCK`, `discontinued`, partner-specific ones) become booleans. Modifiers come from `name:price` text or JSON lists. | `catalog_ingest/normalize.py` |
-| Validate | Pydantic model: id, name, price > 0 with at most 2 decimals and an ISO currency matching the source, category, availability, modifiers in the same currency. | `catalog_ingest/schema.py` |
+| Validate | Pydantic model: id, name, price > 0 with at most 2 decimals and an ISO currency matching the source, a category from the source's allowed list, availability, modifiers in the same currency. | `catalog_ingest/schema.py` |
 | De-duplicate | A repeated item id in one feed is rejected: `duplicate` if identical, `duplicate_conflict` if the details differ (the first one is kept). | `catalog_ingest/pipeline.py` |
 | Guard | If the feed is empty, or more rows are rejected than the source allows (`max_reject_ratio`, default 50%), the run is **blocked** and nothing is written. | `catalog_ingest/pipeline.py` |
 | Write | SQLite, keyed by (source, item id) with a content hash: unchanged items aren't rewritten, so re-runs are idempotent. One run is one transaction. Items missing from a feed are marked removed, not deleted. Items rejected this run keep their last good version. | `catalog_ingest/store.py` |
@@ -67,6 +67,7 @@ location = "fixtures/freshmart_catalog.json"   # or https://partner.example/feed
 records_path = "data.products"                 # where the list of items is
 currency = "INR"                               # default and expected currency
 price_unit = "minor"                           # prices arrive in paise
+categories = ["Fruits", "Dairy", "Bakery"]     # optional; any other category is rejected
 [sources.freshmart.availability]
 LOW_STOCK = true                               # this partner's own stock word
 [sources.freshmart.fields]
@@ -81,12 +82,16 @@ modifiers = "options"
 
 Unknown keys in the config are errors, so a typo fails loudly instead of being ignored.
 
+`categories` matches ignoring case and spacing ("main  COURSE" becomes "Main Course") and stores the list's spelling.
+A category not on the list is rejected as `unknown_category`, so a typo like "Main c" can't create a new menu section.
+A missing category is stored as `uncategorized`. Leave `categories` out to accept any text.
+
 ## API
 
 | Endpoint | What it returns |
 |---|---|
 | `GET /api/health` (also `HEAD`) | `{"ok": true, "db": "ok"}`, or 503 if the database can't be read |
-| `GET /api/status` | per source: last run (status, error, metrics), last success time, `stale`, `healthy`, item count; plus an overall `ok` |
+| `GET /api/status` | per source: allowed categories, last run (status, error, metrics), last success time, `stale`, `healthy`, item count; plus an overall `ok` |
 | `GET /api/sources/{name}/rejections?limit=100` | rejected rows of the last run, each with a `label` (the item name, or its id when the name is missing) |
 | `GET /api/sources/{name}/items` | the current catalog for that source |
 | `POST /api/run` | re-runs every source (6 per minute per IP; used by the website) |
@@ -115,6 +120,7 @@ python -m catalog_ingest status          # or: curl -s https://<host>/api/status
 | `blocked` | `the feed has no records` | empty export, or `records_path` is wrong | check the file; ask the partner whether the catalog is really empty |
 | `ok`, `stale: true` | | the scheduler (cron, CI) isn't running | check the job that calls `python -m catalog_ingest run` |
 | `ok`, rejections rising | | data quality is slipping | open the rejection report and group by `code`; send the rows to the partner |
+| `ok`, many `unknown_category` | `category 'Snacks & Namkeen' is not one of ...` | the partner added or renamed a menu section | if it's a real section, add it to that source's `categories` and re-run; if it's a typo, send the rows back |
 
 **3. Read the logs for that source.** Every line is JSON:
 
@@ -159,7 +165,7 @@ Fields partners send that the catalog has no place for are counted on every run.
 
 ## Tests
 
-`pytest -q` runs 73 tests: price, availability, currency and modifier parsing; CSV, JSON and XML readers including
+`pytest -q` runs 79 tests: price, availability, currency, category and modifier parsing; CSV, JSON and XML readers including
 malformed rows and broken files; idempotent re-runs, updates, removals, the reject guard and rollback; HTTP retries,
 backoff, `Retry-After` and non-retried 4xx (with a mocked partner server); and the API. CI runs them on Python 3.11
 and 3.12, ingests the fixtures, and builds the website.

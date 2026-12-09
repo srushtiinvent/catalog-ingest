@@ -4,7 +4,7 @@ import { PARTNERS } from './partners.js'
 const STAMP = { ok: 'OK', blocked: 'BLOCKED', failed: 'FAILED' }
 const SHORT = {
   missing_field: 'missing', invalid_price: 'bad price', invalid_availability: 'bad stock', invalid_modifier: 'bad add-on',
-  currency_mismatch: 'wrong currency', malformed_row: 'broken row', duplicate: 'repeat', duplicate_conflict: 'conflict',
+  currency_mismatch: 'wrong currency', unknown_category: 'odd category', malformed_row: 'broken row', duplicate: 'repeat', duplicate_conflict: 'conflict',
   schema: 'invalid', invalid_currency: 'bad currency',
 }
 

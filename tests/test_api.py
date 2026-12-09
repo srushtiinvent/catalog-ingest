@@ -75,3 +75,13 @@ def test_rejections_name_the_item(client):
     assert by_loc["<item> #6"] == "Vitamin C 500mg (Pack of 60)"
     fm = {r["location"]: r["label"] for r in client.get("/api/sources/freshmart/rejections").json()["rejections"]}
     assert fm["data.products[8]"] is None        # not an object: nothing to name
+
+
+def test_check_rejects_a_category_the_partner_does_not_have(client):
+    rec = {"SKU": "SR-1", "Item Name": "Paneer Tikka", "Price (INR)": "249", "In Stock": "yes"}
+    ok = client.post("/api/check", json={"source": "spice_route", "record": {**rec, "Category": "mains"}}).json()
+    assert ok["ok"] is True and ok["item"]["category"] == "Mains"
+    bad = client.post("/api/check", json={"source": "spice_route", "record": {**rec, "Category": "Main c"}}).json()
+    assert bad["ok"] is False and bad["code"] == "unknown_category"
+    status = client.get("/api/status").json()
+    assert "Starters" in next(s for s in status["sources"] if s["name"] == "spice_route")["categories"]

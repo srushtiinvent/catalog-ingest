@@ -11,7 +11,7 @@ export const PARTNERS = {
     fields: [
       { path: 'SKU', label: 'SKU', value: 'SR-101' },
       { path: 'Item Name', label: 'Item Name', value: 'Paneer Tikka' },
-      { path: 'Category', label: 'Category', value: 'Starters' },
+      { path: 'Category', label: 'Category', value: 'Starters', category: true },
       { path: 'Price (INR)', label: 'Price (INR)', value: '₹ 249.00' },
       { path: 'In Stock', label: 'In Stock', value: 'yes' },
       { path: 'Add-ons', label: 'Add-ons', value: 'Extra cheese:30; Mint chutney:0' },
@@ -21,6 +21,7 @@ export const PARTNERS = {
       { label: 'Price "12,50"', path: 'Price (INR)', value: '12,50' },
       { label: 'In stock "maybe"', path: 'In Stock', value: 'maybe' },
       { label: 'Add-on without price', path: 'Add-ons', value: 'Extra cheese' },
+      { label: 'Category "Main c"', path: 'Category', value: 'Main c' },
     ],
   },
   freshmart: {
@@ -35,7 +36,7 @@ export const PARTNERS = {
       { path: 'title', label: 'title', value: 'Amul Butter 500g' },
       { path: 'price.amount_minor', label: 'price.amount_minor', value: '27500' },
       { path: 'price.currency', label: 'price.currency', value: 'INR' },
-      { path: 'dept.l1', label: 'dept.l1', value: 'Dairy' },
+      { path: 'dept.l1', label: 'dept.l1', value: 'Dairy', category: true },
       { path: 'stock_status', label: 'stock_status', value: 'LOW_STOCK' },
     ],
     breaks: [
@@ -43,6 +44,7 @@ export const PARTNERS = {
       { label: 'Half a paisa', path: 'price.amount_minor', value: '27500.5' },
       { label: 'Stock "BACKORDER"', path: 'stock_status', value: 'BACKORDER' },
       { label: 'No title', path: 'title', value: '' },
+      { label: 'Dept "Dairy & Eggs"', path: 'dept.l1', value: 'Dairy & Eggs' },
     ],
   },
   wellcare: {
@@ -56,7 +58,7 @@ export const PARTNERS = {
       { path: '@sku', label: 'sku="…" (attribute)', value: 'WC-2001' },
       { path: 'name', label: '<name>', value: 'Paracetamol 500mg' },
       { path: 'mrp', label: '<mrp>', value: '30.50' },
-      { path: 'category', label: '<category>', value: 'Pain Relief' },
+      { path: 'category', label: '<category>', value: 'Pain Relief', category: true },
       { path: 'status', label: '<status>', value: 'active' },
     ],
     breaks: [
@@ -64,6 +66,7 @@ export const PARTNERS = {
       { label: '3 decimals', path: 'mrp', value: '250.999' },
       { label: 'Status "on hold"', path: 'status', value: 'on hold' },
       { label: 'No sku', path: '@sku', value: '' },
+      { label: 'Category "Painkillers"', path: 'category', value: 'Painkillers' },
     ],
   },
 }
