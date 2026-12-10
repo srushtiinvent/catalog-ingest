@@ -1,5 +1,6 @@
 # Catalog Kitchen
 
+**Live demo:** https://catalog-ingest.onrender.com (free hosting: the first visit after a quiet spell can take about a minute to wake up)
 
 Ingests catalog feeds from partners (a restaurant's CSV, a supermarket's JSON, a pharmacy's XML), each with its own
 field names and its own mistakes, into **one validated catalog**. Every rejected row is reported with its location
